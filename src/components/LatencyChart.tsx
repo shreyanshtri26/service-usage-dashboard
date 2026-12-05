@@ -4,9 +4,10 @@ import { Expand, Minimize2, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { Button } from './Button';
 export interface Point { date: string; service: string; p95: number | null }
 interface ChartRow { date: string; [service: string]: string | number | null }
-function LatencyTooltip({ active, label, payload }: { active?: boolean; label?: string; payload?: { dataKey: string; value: number | null; color: string }[] }) {
-  if (!active || !payload?.length) return null;
-  return <div className="latencyTooltip"><strong>{label}</strong><div className="latencyTooltipRows">{payload.map(item => <div key={item.dataKey}><i style={{ background: item.color }}/><span>{item.dataKey.replace('-api','').replace('-',' ')}</span><b>{item.value == null ? 'No observation' : `${item.value} ms`}</b></div>)}</div></div>;
+function LatencyTooltip({ active, label, rows, services }: { active?: boolean; label?: string; rows: ChartRow[]; services: string[] }) {
+  if (!active || !label) return null;
+  const row = rows.find(item => item.date === label);
+  return <div className="latencyTooltip"><strong>{label}</strong><div className="latencyTooltipRows">{services.map((service, index) => { const value = row?.[service]; return <div key={service}><i style={{ background:`var(--c${index % 8})` }}/><span>{service.replace('-api','').replace('-',' ')}</span><b>{typeof value === 'number' ? `${value} ms` : 'No observation'}</b></div>; })}</div></div>;
 }
 
 export function LatencyChart({ points, services }: { points: Point[]; services: string[] }) {
@@ -59,10 +60,10 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="#edf0f5" vertical={false}/>
-          <XAxis dataKey="date" tickFormatter={date => date.slice(5)} tickLine={false} axisLine={false} tick={{ fill:'#929bad', fontSize:11 }} minTickGap={30} type="category"/>
+          <XAxis dataKey="date" tickFormatter={date => date.slice(5)} tickLine={false} axisLine={false} tick={{ fill:'#929bad', fontSize:11 }} minTickGap={4} type="category"/>
           <YAxis tickLine={false} axisLine={false} tick={{ fill:'#929bad', fontSize:11 }} width={42} unit=" ms"/>
-          <Tooltip content={<LatencyTooltip/>}/>
-          {services.map((service, index) => <Line key={service} type="monotone" dataKey={service} name={service} stroke={`var(--c${index % 8})`} strokeWidth={2} dot={false} activeDot={{ r:4 }} connectNulls={false}/>) }
+          <Tooltip content={<LatencyTooltip rows={rows} services={services}/>}/>
+          {services.map((service, index) => <Line key={service} type="linear" dataKey={service} name={service} stroke={`var(--c${index % 8})`} strokeWidth={2} dot={{ r:2, strokeWidth:1, fill:'#fff' }} activeDot={{ r:4 }} connectNulls={false}/>) }
         </LineChart>
       </ResponsiveContainer>
     </div>

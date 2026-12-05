@@ -46,7 +46,7 @@ Invalid ranges return HTTP 400 with a JSON error. `/api/health` reports API read
 
 ## Tests
 
-`npm test` covers dataset fetching and HTTP/shape errors, service normalization, duplicate removal, missing latency and invalid cost handling, weighted error rates, deterioration detection, stable data, invalid ranges, and an empty filtered period.
+`npm test` covers dataset fetching and HTTP/shape errors, service normalization, duplicate removal, missing latency and invalid cost handling, weighted error rates, filter-aware deterioration detection, stable data, invalid ranges, and an empty filtered period. Missing p95 observations remain null in the API response and appear as "No observation" in chart hover details.
 
 ## Trade-off
 

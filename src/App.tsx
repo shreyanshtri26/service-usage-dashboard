@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, DollarSign, Filter, RefreshCw, Search, Server, Zap } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, DollarSign, RefreshCw, Server, Zap } from 'lucide-react';
 import { Button } from './components/Button';
 import { MetricCard } from './components/MetricCard';
 import { SectionTitle } from './components/SectionTitle';
@@ -7,7 +7,7 @@ import { EmptyState } from './components/EmptyState';
 import { DataQualityDetails } from './components/DataQualityDetails';
 import { ServiceTable } from './components/ServiceTable';
 import { LatencyChart } from './components/LatencyChart';
-import { ServiceFilter } from './components/ServiceFilter';
+import { FilterBar } from './components/FilterBar';
 import { InsightBanner } from './components/InsightBanner';
 import type { Dashboard } from './types';
 const n=(v:number)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(v);
@@ -21,7 +21,7 @@ export default function App(){
  return <main className="shell">
   <header className="top"><div className="brand"><div className="brandmark"><Activity size={19}/></div><span>OPS<span className="muted"> / INSIGHTS</span></span></div><div className="topright"><span className="live"><i/> LIVE DATA</span><span className="date">{data?`${data.meta.from} | ${data.meta.to}`:'30 day reporting window'}</span><div className="avatar">OL</div></div></header>
   <section className="intro"><div><div className="eyebrow"><span>OPERATIONS OVERVIEW</span><span className="eyeline"/></div><h1>Service usage</h1><p>A clear view of traffic, reliability, and spend across your services.</p></div><div className="updated"><span className="pulse"/> Data refreshed on request <span className="sep">|</span> 30 day window</div></section>
-  <section className="filters"><div className="filterlabel"><Filter size={15}/> FILTERS</div><ServiceFilter value={service} services={data?.meta.services||[]} onChange={setService}/><label className="datefield"><span>From</span><input type="date" min={data?.meta.from} max={to||data?.meta.to} value={from||data?.meta.from||''} onChange={e=>setFrom(e.target.value)}/></label><label className="datefield"><span>To</span><input type="date" min={from||data?.meta.from} max={data?.meta.to} value={to||data?.meta.to||''} onChange={e=>setTo(e.target.value)}/></label><label className="search"><Search size={15}/><input placeholder="Search service or region" value={q} onChange={e=>setQ(e.target.value)}/></label><Button onClick={clear}>Clear</Button></section>
+  <FilterBar services={data?.meta.services||[]} service={service} from={from||data?.meta.from||''} to={to||data?.meta.to||''} minDate={data?.meta.from||''} maxDate={data?.meta.to||''} query={q} onServiceChange={setService} onFromChange={setFrom} onToChange={setTo} onQueryChange={setQ} onClear={clear}/>
   {error&&<section className="error"><AlertTriangle size={18}/><div><b>We couldn't load service data</b><p>{error}</p></div><Button onClick={()=>{setError('');setLoading(true);fetch(url).then(r=>r.json()).then(setData).catch(e=>setError(e.message)).finally(()=>setLoading(false))}}><RefreshCw size={14}/> Retry</Button></section>}
   {loading&&!data?<div className="loading"><span className="spinner"/> Loading operational data...</div>:data&&<>
    {data.recordCount===0?<EmptyState title="No records match these filters" description="Try a wider date range or clear the current filters." action={<Button variant="primary" onClick={clear}>Clear all filters</Button>}/>:<>
