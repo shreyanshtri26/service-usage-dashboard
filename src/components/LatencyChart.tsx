@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Brush } from 'recharts';
+import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { Button } from './Button';
 export interface Point { date: string; service: string; p95: number | null }
@@ -32,10 +32,6 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     nextStart = Math.max(0, nextEnd - count + 1);
     setDomain(count >= rows.length ? null : [nextStart, nextEnd]);
   };
-  const setBrushDomain = (range?: { startIndex?: number; endIndex?: number }) => {
-    if (range?.startIndex === undefined || range.endIndex === undefined) return;
-    setDomain(range.startIndex === 0 && range.endIndex === rows.length - 1 ? null : [range.startIndex, range.endIndex]);
-  };
   const visiblePoints = points.filter(point => point.p95 !== null && services.includes(point.service) && point.date >= (rows[start]?.date ?? '') && point.date <= (rows[end]?.date ?? ''));
 
   return <section className="chartcard">
@@ -56,7 +52,6 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
           <YAxis tickLine={false} axisLine={false} tick={{ fill:'#929bad', fontSize:11 }} width={42} unit=" ms"/>
           <Tooltip content={<LatencyTooltip/>}/>
           {services.map((service, index) => <Line key={service} type="monotone" dataKey={service} name={service} stroke={`var(--c${index % 8})`} strokeWidth={2} dot={false} activeDot={{ r:4 }} connectNulls={false}/>) }
-          {rows.length > 1 && <Brush dataKey="date" height={22} startIndex={start} endIndex={end} onChange={setBrushDomain} travellerWidth={8} stroke="#7189d5" fill="#f3f5fa" tickFormatter={date => date.slice(8)}/>}
         </LineChart>
       </ResponsiveContainer>
     </div>
