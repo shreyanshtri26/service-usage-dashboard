@@ -11,6 +11,10 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "@mui/x-charts": "^9.19.0",
     "dotenv": "^18.0.10",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
