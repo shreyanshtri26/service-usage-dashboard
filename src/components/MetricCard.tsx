@@ -1,0 +1,2 @@
+import type { ReactNode } from 'react';
+export function MetricCard({label,value,note,icon,tone,children}: {label:string;value:string;note:ReactNode;icon:ReactNode;tone:string;children?:ReactNode}){return <article className="kpi"><div className="kpihead"><span>{label}</span><span className={`iconbox ${tone}`}>{icon}</span></div><div className="value">{value}</div><div className="kpinote">{note}</div>{children}</article>;}
