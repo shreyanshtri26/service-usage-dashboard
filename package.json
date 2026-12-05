@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

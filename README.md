@@ -11,6 +11,8 @@ npm install
 npm run dev
 ```
 
+Set `SERVICE_USAGE_DATA_URL` in `.env` to the JSON dataset URL. The provided `.env.example` has the supplied dataset URL. The API fetches the source once at startup and keeps the normalized records in memory; the source JSON is not copied into the repository.
+
 Open the Vite URL printed in the terminal (normally http://localhost:5173). The same command starts the Express API on port 3001. For a production build use `npm run build`; run automated checks with `npm test`.
 
 ## API
@@ -21,7 +23,7 @@ Open the Vite URL printed in the terminal (normally http://localhost:5173). The 
 /api/dashboard?service=search&from=2026-10-01&to=2026-10-30
 ```
 
-The API loads and normalizes `data/service-usage.json` once at startup. Invalid ranges return HTTP 400 with a JSON error. `/api/health` reports API readiness.
+Invalid ranges return HTTP 400 with a JSON error. `/api/health` reports API readiness.
 
 ## Metric definitions
 
@@ -44,8 +46,8 @@ The API loads and normalizes `data/service-usage.json` once at startup. Invalid 
 
 ## Tests
 
-`npm test` covers service normalization, duplicate removal, missing latency and invalid cost handling, weighted error rates, deterioration detection, stable data, and an empty filtered period.
+`npm test` covers dataset fetching and HTTP/shape errors, service normalization, duplicate removal, missing latency and invalid cost handling, weighted error rates, deterioration detection, stable data, invalid ranges, and an empty filtered period.
 
 ## Trade-off
 
-This exercise uses a small JSON source and in-memory calculations to keep setup simple. With more time, I would build a versioned ingestion pipeline with a persistent record-level audit trail and configurable alert baselines.
+This exercise fetches a small JSON source once and calculates in memory to keep setup simple. With more time, I would build a versioned ingestion pipeline with a persistent record-level audit trail and configurable alert baselines.

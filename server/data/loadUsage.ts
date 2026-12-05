@@ -1,11 +1,34 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { normalizeUsage } from './normalizeUsage.js';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export function loadUsage(file = path.join(root, 'data/service-usage.json')) {
-  let raw: unknown;
-  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { throw new Error(`Unable to load usage dataset at ${file}: ${(error as Error).message}`); }
+import type { LoadedUsage } from './types.js';
+
+export async function getServiceUsage(
+  url = process.env.SERVICE_USAGE_DATA_URL,
+  fetchImpl: typeof fetch = fetch,
+): Promise<unknown[]> {
+  if (!url) throw new Error('SERVICE_USAGE_DATA_URL is missing. Set it in the project .env file.');
+
+  let response: Response;
+  try {
+    response = await fetchImpl(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+  } catch (error) {
+    throw new Error(`Unable to fetch service usage dataset from ${url}: ${(error as Error).message}`);
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} ${response.statusText} for ${url}`);
+  }
+
+  const raw: unknown = await response.json();
   if (!Array.isArray(raw)) throw new Error('Usage dataset must contain a top-level JSON array.');
-  return normalizeUsage(raw);
+  return raw;
+}
+
+export async function loadUsage(
+  url = process.env.SERVICE_USAGE_DATA_URL,
+  fetchImpl: typeof fetch = fetch,
+): Promise<LoadedUsage> {
+  return normalizeUsage(await getServiceUsage(url, fetchImpl));
 }
