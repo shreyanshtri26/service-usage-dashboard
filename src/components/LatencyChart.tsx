@@ -87,7 +87,7 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
           yAxis={yAxis}
           series={series.map(item => ({ ...item, type: 'line' as const }))}
           height={expanded ? 540 : 350}
-          margin={{ top: 10, right: 20, bottom: 34, left: 84 }}
+          margin={{ top: 10, right: 136, bottom: 34, left: 84 }}
           >
           <ChartsSurface sx={{
             '& .MuiChartsAxis-line': { stroke: '#e5eaf1' },

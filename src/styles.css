@@ -14,11 +14,11 @@
 .muiChartCard .latencyLegend .MuiChartsLegend-series:hover{background:#f2f5fa;color:#344158}
 .muiChartCard .latencyLegend .MuiChartsLegend-label{font:500 10px 'DM Sans',sans-serif}
 .latencyTooltip{z-index:1300!important}
-.latencyTooltip .MuiChartsTooltip-paper{min-width:210px;padding:10px 13px;border:1px solid #dce3ed;border-radius:10px;background:#fff;box-shadow:0 14px 34px #26344d24}
-.latencyTooltip .MuiChartsTooltip-table{width:100%;border-collapse:separate;border-spacing:0 2px}
-.latencyTooltip .MuiChartsTooltip-table caption{padding:0 0 8px;border-bottom:1px solid #edf0f5;color:#344158;font:700 12px 'DM Sans',sans-serif;text-align:left}
-.latencyTooltip .MuiChartsTooltip-row{color:#5f6f87;font:500 11px 'DM Sans',sans-serif;line-height:1.35}
-.latencyTooltip .MuiChartsTooltip-labelCell{padding:4px 16px 4px 0;color:#5c6b82;font:500 11px 'DM Sans',sans-serif}
-.latencyTooltip .MuiChartsTooltip-valueCell{padding:4px 0;color:#29364c;font:700 11px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.latencyTooltip .MuiChartsTooltip-paper{box-sizing:border-box;width:max-content;min-width:220px;max-width:min(260px,calc(100vw - 24px));padding:10px 12px;border:1px solid #dce3ed;border-radius:10px;background:#fff;box-shadow:0 14px 34px #26344d24;font-size:12px!important}
+.latencyTooltip .MuiChartsTooltip-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 1px}
+.latencyTooltip .MuiChartsTooltip-table caption{padding:0 0 8px;border-bottom:1px solid #edf0f5;color:#344158;font:700 12px 'DM Sans',sans-serif!important;text-align:left}
+.latencyTooltip .MuiChartsTooltip-row{color:#5f6f87;font:500 12px 'DM Sans',sans-serif!important;line-height:1.25}
+.latencyTooltip .MuiChartsTooltip-labelCell{width:58%;padding:4px 8px 4px 0;color:#5c6b82;font:500 12px 'DM Sans',sans-serif!important;overflow-wrap:anywhere}
+.latencyTooltip .MuiChartsTooltip-valueCell{width:42%;padding:4px 0;color:#29364c;font:700 12px 'DM Sans',sans-serif!important;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .latencyTooltip .MuiChartsTooltip-mark{width:8px;height:8px;border-radius:50%}
 @media(max-width:570px){.muiChartCard .latencyLegend{gap:2px 4px;padding-inline:2px}.muiChartCard .latencyLegend .MuiChartsLegend-series,.muiChartCard .latencyLegend .MuiChartsLegend-label{font-size:9px}.latencyTooltip .MuiChartsTooltip-paper{min-width:190px;padding:9px 11px}}
