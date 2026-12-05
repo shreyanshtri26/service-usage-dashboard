@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { LineChart } from '@mui/x-charts/LineChart';
+import { ChartsDataProvider } from '@mui/x-charts/ChartsDataProvider';
+import { ChartsSurface } from '@mui/x-charts/ChartsSurface';
+import { LinePlot } from '@mui/x-charts/LineChart';
+import { ChartsXAxis } from '@mui/x-charts/ChartsXAxis';
+import { ChartsYAxis } from '@mui/x-charts/ChartsYAxis';
+import { ChartsAxisHighlight } from '@mui/x-charts/ChartsAxisHighlight';
+import { ChartsTooltip } from '@mui/x-charts/ChartsTooltip';
+import { ChartsLegend } from '@mui/x-charts/ChartsLegend';
 import { Expand, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { Button } from './Button';
 
@@ -30,12 +37,12 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     showMark: true,
     shape: 'circle' as const,
     curve: 'linear' as const,
-    valueFormatter: (value: number | null) => value == null ? 'No observation' : `${value} ms`,
+    valueFormatter: (value: number | null) => value == null ? 'No value' : `${value} ms`,
   })) : [], [serviceKey, visibleDates, readings]);
 
   const yAxis = services.length > 1
-    ? [{ id: 'shared-latency', scaleType: 'log' as const, min: 1, position: 'left' as const, width: 58, label: 'p95 latency (ms, log scale)' }]
-    : [{ id: services[0] ?? 'latency', scaleType: 'linear' as const, min: 0, position: 'left' as const, width: 58, label: 'p95 latency (ms)' }];
+    ? [{ id: 'shared-latency', scaleType: 'linear' as const, min: 0, max: 1400, position: 'left' as const, width: 68, label: 'p95 latency (ms)', valueFormatter: (value: number) => String(value) }]
+    : [{ id: services[0] ?? 'latency', scaleType: 'linear' as const, min: 0, position: 'left' as const, width: 68, label: 'p95 latency (ms)', valueFormatter: (value: number) => String(value) }];
 
   const resetZoom = () => setDomain(null);
   const zoom = (factor: number) => {
@@ -64,7 +71,7 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
   return <div className={expanded ? 'chartModalBackdrop' : 'chartSectionWrap'} onMouseDown={expanded ? closeOnBackdrop : undefined}>
     <section className={`chartcard muiChartCard${expanded ? ' chartcard--modal' : ''}`} role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined} aria-label={expanded ? 'Expanded latency chart' : undefined}>
       <div className="chartheader">
-        <div><h3>Latency over time</h3><p>{services.length > 1 ? 'All services share one logarithmic millisecond axis so low and high values stay visible.' : 'Daily p95 latency in milliseconds; gaps mean no observation.'}</p></div>
+        <div><h3>Latency over time</h3><p>{services.length > 1 ? 'All services share one millisecond axis; gaps mean no observation.' : 'Daily p95 latency in milliseconds; gaps mean no observation.'}</p></div>
         <div className="charttools" aria-label="Chart zoom controls">
           <span className="zoomrange">{dates[start] ?? '--'} to {dates[end] ?? '--'}</span>
           <Button aria-label="Zoom in" title="Zoom in" disabled={count <= 3} onClick={() => zoom(.7)}><Plus size={14}/></Button>
@@ -74,36 +81,30 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
         </div>
       </div>
       <div className="muiChartPlot">
-        {services.length === 0 || visibleDates.length === 0 ? <div className="muiChartEmpty">No p95 observations for this selection.</div> : <LineChart
+        {services.length === 0 || visibleDates.length === 0 ? <div className="muiChartEmpty">No p95 observations for this selection.</div> : <ChartsDataProvider
           key={services.join('|')}
-          xAxis={[{ scaleType: 'point', data: visibleDates, valueFormatter: (date: string) => formatDate(date), tickLabelStyle: { fontSize: 10 } }]}
+          xAxis={[{ id: 'dates', scaleType: 'point', data: visibleDates, valueFormatter: (date: string) => formatDate(date), tickLabelStyle: { fontSize: 10 } }]}
           yAxis={yAxis}
-          series={series}
-          height={expanded ? 540 : 380}
-          axisHighlight={{ x: 'line' }}
-          slotProps={{
-            tooltip: { trigger: 'axis', anchor: 'pointer', sort: 'none' },
-            legend: { position: { vertical: 'bottom', horizontal: 'center' }, direction: 'horizontal', toggleVisibilityOnClick: true },
-          }}
-          sx={{
+          series={series.map(item => ({ ...item, type: 'line' as const }))}
+          height={expanded ? 540 : 350}
+          margin={{ top: 10, right: 20, bottom: 34, left: 84 }}
+          >
+          <ChartsSurface sx={{
             '& .MuiChartsAxis-line': { stroke: '#e5eaf1' },
             '& .MuiChartsAxis-tick': { stroke: '#e5eaf1' },
             '& .MuiChartsAxis-tickLabel': { fill: '#8290a5', fontFamily: 'DM Sans, sans-serif' },
-            '& .MuiChartsLegend-root': { gap: '4px' },
-            '& .MuiChartsLegend-series text': { fill: '#68768e', fontFamily: 'DM Sans, sans-serif', fontSize: '11px' },
-            '& .MuiChartsTooltip-root': { zIndex: 10 },
-            '& .MuiChartsTooltip-paper': { minWidth: 190, padding: '10px 13px', border: '1px solid #e3e8f0', borderRadius: '10px', backgroundColor: '#fff', boxShadow: '0 12px 32px #26344d26' },
-            '& .MuiChartsTooltip-table': { width: '100%', borderCollapse: 'separate', borderSpacing: '0 5px' },
-            '& .MuiChartsTooltip-table caption': { padding: '0 0 8px', borderBottom: '1px solid #edf0f5', color: '#344158', fontFamily: 'DM Sans, sans-serif', fontSize: '12px', fontWeight: 700, textAlign: 'left' },
-            '& .MuiChartsTooltip-row': { color: '#5f6f87', fontFamily: 'DM Sans, sans-serif', fontSize: '11px' },
-            '& .MuiChartsTooltip-labelCell': { padding: '2px 16px 2px 0' },
-            '& .MuiChartsTooltip-valueCell': { padding: '2px 0', color: '#29364c', fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' },
-            '& .MuiChartsTooltip-mark': { width: 8, height: 8, borderRadius: '50%' },
             '& .MuiMarkElement-root': { r: '3px', stroke: '#fff', strokeWidth: 1.2 },
-          }}
-        />}
+          }}>
+            <LinePlot />
+            <ChartsAxisHighlight x="line" />
+            <ChartsXAxis axisId="dates" />
+            {yAxis.map(axis => <ChartsYAxis key={axis.id} axisId={axis.id} />)}
+          </ChartsSurface>
+          <ChartsTooltip className="latencyTooltip" trigger="axis" anchor="pointer" sort="none" />
+          <ChartsLegend className="latencyLegend" direction="horizontal" toggleVisibilityOnClick />
+        </ChartsDataProvider>}
       </div>
-      <div className="chartfoot"><span>{measuredCount} measured p95 values in view</span><span>{services.length > 1 ? 'Log scale preserves visibility across services; hover values remain exact milliseconds.' : 'Daily p95 is an observed percentile, not a combined system percentile.'}</span></div>
+      <div className="chartfoot"><span>{measuredCount} measured p95 values in view</span><span>{services.length > 1 ? "Each line shows its service's observed daily p95; hover for exact values." : 'Daily p95 is an observed percentile, not a combined system percentile.'}</span></div>
     </section>
   </div>;
 }
