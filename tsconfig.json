@@ -4,5 +4,5 @@
     "esModuleInterop": true, "skipLibCheck": true, "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx", "resolveJsonModule": true, "types": ["node", "vite/client"], "noEmit": true
   },
-  "include": ["src", "server", "vite.config.ts"]
+  "include": ["src", "server", "api", "vite.config.ts"]
 }

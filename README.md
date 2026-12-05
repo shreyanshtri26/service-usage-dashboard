@@ -1,6 +1,6 @@
 # Service Usage Operations Dashboard
 
-A compact operations dashboard for reviewing service traffic, reliability, latency, and tracked spend over the supplied 30-day dataset (2026-10-01 through 2026-10-30).
+A full stack dashboard for an operations lead to review service traffic, reliability, latency, and tracked spend across the supplied dataset. The page includes a service selector, inclusive date range, service/region search, three summary metrics, a latency trend, an automatically detected deterioration insight, a service breakdown, and expandable data quality notes.
 
 ## Run locally
 
@@ -11,43 +11,52 @@ npm install
 npm run dev
 ```
 
-Set `SERVICE_USAGE_DATA_URL` in `.env` to the JSON dataset URL. The provided `.env.example` has the supplied dataset URL. The API fetches the source once at startup and keeps the normalized records in memory; the source JSON is not copied into the repository.
+Set `SERVICE_USAGE_DATA_URL` in `.env` to the dataset JSON URL. `.env.example` contains the supplied URL. The JSON is fetched by the API at startup and kept in memory; it is not copied into a local data folder. If the upstream URL is unavailable, API startup fails with an error. The API does not periodically refresh data, so restart it after the upstream dataset changes.
 
-Open the Vite URL printed in the terminal (normally http://localhost:5173). The same command starts the Express API on port 3001. For a production build use `npm run build`; run automated checks with `npm test`.
+Open the Vite URL printed in the terminal (normally http://localhost:5173). The same command starts the Express API on port 3001. Build for production with `npm run build`; run the automated checks with `npm test`.
 
 ## API
 
-`GET /api/dashboard` accepts optional `service`, inclusive `from` and `to` dates in `YYYY-MM-DD` form, and `q` for service or region search. For example:
+`GET /api/dashboard` accepts optional query parameters:
+
+- `service`: normalized service name, or `all` (default).
+- `from`, `to`: inclusive dates in `YYYY-MM-DD` format.
+- `q`: case-insensitive search across service names and regions.
+
+Example:
 
 ```text
 /api/dashboard?service=search&from=2026-10-01&to=2026-10-30
 ```
 
-Invalid ranges return HTTP 400 with a JSON error. `/api/health` reports API readiness.
+Invalid or reversed date ranges return HTTP 400 with a JSON error. `/api/health` reports API readiness.
 
-## Metric definitions
+## Metrics and chart behavior
 
-- **Total requests:** sum of valid request counts.
-- **Weighted error rate:** total errors divided by total requests, multiplied by 100.
-- **Tracked cost:** sum of validated, non-null USD costs. Invalid costs are excluded.
-- **Latest p95:** most recent available daily p95 observation in the selected period.
-- **Latency trend:** the source's daily p95 observations. These are not request-level samples and are not combined into a system-wide percentile.
-- **Deterioration:** for each service, compare means of valid daily p95 observations in the latest seven available dates and the prior seven. At least three observations per window are required; a warning needs both a 50% and 50 ms increase.
+- **Total requests:** sum of valid request counts in the selected filters.
+- **Weighted error rate:** total errors divided by total requests, multiplied by 100. It is weighted from totals, not averaged from daily percentages.
+- **Tracked cost:** sum of validated, non-null USD costs. Missing and invalid costs are excluded.
+- **Latest p95:** most recent non-null daily p95 observation for each service in the selected range.
+- **Latency trend:** source daily p95 observations. A `null` p95 remains missing, is not changed to zero, and displays as “No value” in the chart tooltip. Missing calendar days are kept as gaps. These observations are not request-level samples and are not combined into a system-wide percentile.
+- **Expanded chart:** its service selector can show any service even when the dashboard-level selector is set to one service. The shared y-axis scales to the visible readings.
+- **Deterioration insight:** compares the means of valid p95 readings in the latest seven available dates with the preceding seven. At least three observations in each window are required; an alert requires both a 50% and 50 ms increase.
 
 ## Data quality decisions
 
-- Identical `(date, normalized service, region)` records with matching metrics are removed and counted.
-- Missing p95 values remain in usage totals and are omitted from latency calculations.
-- Invalid/negative costs become null; the rest of the row remains usable.
-- Service names are trimmed and lowercased; source labels remain available in normalized records.
-- Conflicting records sharing the same key are retained and counted.
+- Identical `(date, normalized service, region)` rows with matching metrics are removed and counted.
+- Missing p95 values remain in request/error totals and are excluded only from latency calculations. Invalid p95 values are also treated as unavailable.
+- Negative or otherwise invalid costs become null; the rest of the usage row is retained.
+- Service labels are trimmed and lowercased for grouping; original labels are retained in normalized records.
+- Conflicting records with the same key are kept and counted instead of silently selecting one.
 - Rows with invalid required fields, invalid dates, or impossible request/error counts are skipped.
-- The unusually high `payments-api` record on 2026-10-19 is retained and disclosed for verification.
+- The unusually high `payments-api` record on 2026-10-19 is retained in totals and disclosed for source verification.
 
-## Tests
+## Tests and manual checks
 
-`npm test` covers dataset fetching and HTTP/shape errors, service normalization, duplicate removal, missing latency and invalid cost handling, weighted error rates, filter-aware deterioration detection, stable data, invalid ranges, and an empty filtered period. Missing p95 observations remain null in the API response and appear as "No observation" in chart hover details.
+`npm test` currently runs 17 checks covering dataset fetch behavior, HTTP and JSON-shape errors, normalization, duplicate/conflict handling, null latency and invalid costs, weighted error rates, deterioration detection, filters, date validation, missing calendar dates, expanded chart data, and chart axis scaling.
 
-## Trade-off
+For a manual check, start with `npm run dev`, select each service, change the date range, search by service and region, and expand the chart to switch its service selector. Confirm the example `media-resize` record remains included in usage totals while its missing p95 is shown as unavailable. Then run `npm test` and `npm run build`.
 
-This exercise fetches a small JSON source once and calculates in memory to keep setup simple. With more time, I would build a versioned ingestion pipeline with a persistent record-level audit trail and configurable alert baselines.
+## Trade-off and next improvement
+
+This exercise fetches a small JSON source once and calculates summaries in memory to keep setup simple. With more time, I would add a persistent, record-level ingestion audit trail with a refresh action and last-successful-fetch time, then add configurable alert baselines after confirming operational SLOs.
