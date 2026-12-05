@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Maximize2, Minus, Plus } from 'lucide-react';
+import { Expand, Minimize2, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { Button } from './Button';
 export interface Point { date: string; service: string; p95: number | null }
 interface ChartRow { date: string; [service: string]: string | number | null }
@@ -20,6 +20,7 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     });
   }, [points, services]);
   const [domain, setDomain] = useState<[number, number] | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const start = domain?.[0] ?? 0;
   const end = domain?.[1] ?? Math.max(0, rows.length - 1);
   const visibleCount = Math.max(1, end - start + 1);
@@ -33,15 +34,25 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     setDomain(count >= rows.length ? null : [nextStart, nextEnd]);
   };
   const visiblePoints = points.filter(point => point.p95 !== null && services.includes(point.service) && point.date >= (rows[start]?.date ?? '') && point.date <= (rows[end]?.date ?? ''));
+  useEffect(() => {
+    if (!expanded) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setExpanded(false); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', onKeyDown); };
+  }, [expanded]);
 
-  return <section className="chartcard">
+  return <div className={expanded ? 'chartModalBackdrop' : 'chartSectionWrap'} onMouseDown={event => { if (expanded && event.target === event.currentTarget) setExpanded(false); }}>
+  <section className={`chartcard${expanded ? ' chartcard--modal' : ''}`} role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined} aria-label={expanded ? 'Expanded latency chart' : undefined}>
     <div className="chartheader">
       <div><h3>Latency over time</h3><p>Daily p95 observations; gaps represent missing data</p></div>
       <div className="charttools" aria-label="Chart zoom controls">
         <span className="zoomrange">{rows[start]?.date ?? '--'} to {rows[end]?.date ?? '--'}</span>
         <Button aria-label="Zoom in" title="Zoom in" disabled={visibleCount <= 3} onClick={() => adjustZoom(0.7)}><Plus size={14}/></Button>
         <Button aria-label="Zoom out" title="Zoom out" disabled={!domain} onClick={() => adjustZoom(1.5)}><Minus size={14}/></Button>
-        <Button aria-label="Reset zoom" title="Reset zoom" disabled={!domain} onClick={() => setDomain(null)}><Maximize2 size={14}/></Button>
+        {!expanded && <Button aria-label="Expand chart" title="Expand chart" onClick={() => setExpanded(true)}><Expand size={14}/></Button>}
+        {expanded && <><Button aria-label="Reset zoom" title="Reset zoom" disabled={!domain} onClick={() => setDomain(null)}><RotateCcw size={14}/></Button><Button aria-label="Close expanded chart" title="Close" onClick={() => setExpanded(false)}><X size={15}/></Button></>}
       </div>
     </div>
     <div className="chart">
@@ -57,5 +68,6 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     </div>
     <div className="chartlegend">{services.map((service, index) => <span key={service}><i style={{ background:`var(--c${index % 8})` }}/>{service.replace('-api','').replace('-',' ')}</span>)}</div>
     <div className="chartfoot"><span>{visiblePoints.length} observations in view</span><span>Daily p95 observations; not a combined system percentile.</span></div>
-  </section>;
+  </section>
+  </div>;
 }
