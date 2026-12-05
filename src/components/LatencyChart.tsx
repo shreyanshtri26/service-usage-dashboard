@@ -26,15 +26,16 @@ const formatDateRange = (dates: string[]) => {
   return firstLabel === lastLabel ? firstLabel : `${firstLabel} – ${lastLabel}`;
 };
 
-export function LatencyChart({ points, services, availableServices = services }: { points: Point[]; services: string[]; availableServices?: string[] }) {
-  const dates = useMemo(() => [...new Set(points.map(point => point.date))].sort(), [points]);
-  const readings = useMemo(() => new Map(points.map(point => [`${point.date}|${point.service}`, point.p95])), [points]);
+export function LatencyChart({ points, expandedPoints = points, dates: calendarDates, services, availableServices = services }: { points: Point[]; expandedPoints?: Point[]; dates?: string[]; services: string[]; availableServices?: string[] }) {
   const [domain, setDomain] = useState<[number, number] | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [expandedService, setExpandedService] = useState('all');
   const chartServices = expanded
     ? expandedService === 'all' ? availableServices : [expandedService]
     : services;
+  const chartPoints = expanded ? expandedPoints : points;
+  const dates = useMemo(() => calendarDates ?? [...new Set(chartPoints.map(point => point.date))].sort(), [chartPoints, calendarDates]);
+  const readings = useMemo(() => new Map(chartPoints.map(point => [`${point.date}|${point.service}`, point.p95])), [chartPoints]);
   const serviceKey = chartServices.join('|');
   const start = Math.min(domain?.[0] ?? 0, Math.max(0, dates.length - 1));
   const end = Math.max(start, Math.min(domain?.[1] ?? Math.max(0, dates.length - 1), Math.max(0, dates.length - 1)));
@@ -69,7 +70,7 @@ export function LatencyChart({ points, services, availableServices = services }:
     setDomain(nextCount === dates.length ? null : [nextStart, nextEnd]);
   };
 
-  useEffect(() => { setDomain(null); }, [points, serviceKey]);
+  useEffect(() => { setDomain(null); }, [chartPoints, serviceKey]);
   useEffect(() => {
     if (!expanded) return;
     const previousOverflow = document.body.style.overflow;
