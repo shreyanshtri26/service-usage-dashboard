@@ -27,7 +27,8 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
     yAxisId: services.length > 1 ? 'shared-latency' : service,
     data: visibleDates.map(date => readings.get(`${date}|${service}`) ?? null),
     connectNulls: false,
-    showMark: visibleDates.length <= 14,
+    showMark: true,
+    shape: 'circle' as const,
     curve: 'linear' as const,
     valueFormatter: (value: number | null) => value == null ? 'No observation' : `${value} ms`,
   })) : [], [serviceKey, visibleDates, readings]);
@@ -79,20 +80,26 @@ export function LatencyChart({ points, services }: { points: Point[]; services: 
           yAxis={yAxis}
           series={series}
           height={expanded ? 540 : 380}
-          grid={{ horizontal: true }}
           axisHighlight={{ x: 'line' }}
           slotProps={{
-            tooltip: { trigger: 'axis' },
+            tooltip: { trigger: 'axis', anchor: 'pointer', sort: 'none' },
             legend: { position: { vertical: 'bottom', horizontal: 'center' }, direction: 'horizontal', toggleVisibilityOnClick: true },
           }}
           sx={{
             '& .MuiChartsAxis-line': { stroke: '#e5eaf1' },
             '& .MuiChartsAxis-tick': { stroke: '#e5eaf1' },
             '& .MuiChartsAxis-tickLabel': { fill: '#8290a5', fontFamily: 'DM Sans, sans-serif' },
-            '& .MuiChartsGrid-line': { stroke: '#edf0f5', strokeDasharray: '0' },
             '& .MuiChartsLegend-root': { gap: '4px' },
             '& .MuiChartsLegend-series text': { fill: '#68768e', fontFamily: 'DM Sans, sans-serif', fontSize: '11px' },
-            '& .MuiChartsTooltip-root': { borderRadius: '9px', boxShadow: '0 8px 26px #26344d24' },
+            '& .MuiChartsTooltip-root': { zIndex: 10 },
+            '& .MuiChartsTooltip-paper': { minWidth: 190, padding: '10px 13px', border: '1px solid #e3e8f0', borderRadius: '10px', backgroundColor: '#fff', boxShadow: '0 12px 32px #26344d26' },
+            '& .MuiChartsTooltip-table': { width: '100%', borderCollapse: 'separate', borderSpacing: '0 5px' },
+            '& .MuiChartsTooltip-table caption': { padding: '0 0 8px', borderBottom: '1px solid #edf0f5', color: '#344158', fontFamily: 'DM Sans, sans-serif', fontSize: '12px', fontWeight: 700, textAlign: 'left' },
+            '& .MuiChartsTooltip-row': { color: '#5f6f87', fontFamily: 'DM Sans, sans-serif', fontSize: '11px' },
+            '& .MuiChartsTooltip-labelCell': { padding: '2px 16px 2px 0' },
+            '& .MuiChartsTooltip-valueCell': { padding: '2px 0', color: '#29364c', fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' },
+            '& .MuiChartsTooltip-mark': { width: 8, height: 8, borderRadius: '50%' },
+            '& .MuiMarkElement-root': { r: '3px', stroke: '#fff', strokeWidth: 1.2 },
           }}
         />}
       </div>
