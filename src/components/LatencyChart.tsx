@@ -9,6 +9,7 @@ import { ChartsTooltip } from '@mui/x-charts/ChartsTooltip';
 import { ChartsLegend } from '@mui/x-charts/ChartsLegend';
 import { Expand, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { Button } from './Button';
+import { niceAxisMax } from './chartScale';
 
 export interface Point { date: string; service: string; p95: number | null }
 
@@ -56,7 +57,7 @@ export function LatencyChart({ points, expandedPoints = points, dates: calendarD
   })) : [], [serviceKey, visibleDates, readings, availableServices]);
 
   const yAxis = chartServices.length > 1
-    ? [{ id: 'shared-latency', scaleType: 'linear' as const, min: 0, max: 1400, position: 'left' as const, width: 68, label: 'p95 latency (ms)', valueFormatter: (value: number) => String(value) }]
+    ? [{ id: 'shared-latency', scaleType: 'linear' as const, min: 0, max: niceAxisMax(series.flatMap(item => item.data)), position: 'left' as const, width: 68, label: 'p95 latency (ms)', valueFormatter: (value: number) => String(value) }]
     : [{ id: chartServices[0] ?? 'latency', scaleType: 'linear' as const, min: 0, position: 'left' as const, width: 68, label: 'p95 latency (ms)', valueFormatter: (value: number) => String(value) }];
 
   const resetZoom = () => setDomain(null);
