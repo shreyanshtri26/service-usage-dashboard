@@ -15,6 +15,10 @@ Set `SERVICE_USAGE_DATA_URL` in `.env` to the dataset JSON URL. `.env.example` c
 
 Open the Vite URL printed in the terminal (normally http://localhost:5173). The same command starts the Express API on port 3001. Build for production with `npm run build`; run the automated checks with `npm test`.
 
+## Production deployment
+
+The dashboard is deployed at [https://serviceusage.vercel.app/](https://serviceusage.vercel.app/). Vercel serves the Vite build and the `/api/dashboard` and `/api/health` serverless functions. The Vercel project has `SERVICE_USAGE_DATA_URL` configured for production; keep the source URL in the environment rather than hard-coding it into application code. To deploy another production build from a linked checkout, run `vercel deploy --prod`.
+
 ## API
 
 `GET /api/dashboard` accepts optional query parameters:
